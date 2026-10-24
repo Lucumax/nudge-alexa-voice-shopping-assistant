@@ -53,6 +53,7 @@ Mini challenges: none entered.
 - [Security model as enforced](#security-model-as-enforced)
 - [Limitations](#limitations)
 - [Built during the hackathon period](#built-during-the-hackathon-period)
+- [More documentation](#more-documentation)
 - [License](#license)
 
 ## How it works
@@ -286,6 +287,14 @@ $env:PYTHONPATH = "vendor"
 python -m approval_receipt manifest --check --root vendor
 ```
  What the core provides: the policy check, the engine with approval and reconcile, a mock payment adapter, and the signed hash-chained ledger with checkpoint. What this project adds on top: product tiers mapped onto core mandates, the proposal id and terms hash, the step-up flow, undo, the daily check, earned autonomy and reset, the MCP server and client, the rule-based language layer, and the web interface. Where the core lacks a feature (cancel or refund events, a weekly window, per-category mandates), the application works around it at the application level.
+
+## More documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): components, data flow and trust boundaries.
+- [docs/USAGE.md](docs/USAGE.md): running the demo, a standard-library MCP client (`examples/mcp_client.py`) and the tests.
+- [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md).
+
+How it was made: LLM-assisted development that the author specified, directed and reviewed.
 
 ## License
 
