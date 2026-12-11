@@ -1,5 +1,7 @@
 # Nudge
 
+> **Status:** Entry to the Amazon Build, Ship, Shape Developer Hackathon (Alexa+ track), October 2026. Not placed. Archived and read-only; all store data is sample data.
+
 **A voice shopping helper that asks before it spends your money, and earns more freedom only when you give it.**
 
 Nudge is a simulated Alexa+ shopping assistant. It suggests everyday items and shows why. It reads each order back before you approve it. After you approve three orders in a category at Ask first, it can offer to buy small items there on its own, inside limits you set and can take back at any time. Every purchase step leaves a receipt you can check.
