@@ -1,24 +1,16 @@
 # Nudge
 
-> **Status:** Entry to the Amazon Build, Ship, Shape Developer Hackathon (Alexa+ track), October 2026. Not placed. Archived and read-only; all store data is sample data.
-
 **A voice shopping helper that asks before it spends your money, and earns more freedom only when you give it.**
 
-Nudge is a simulated Alexa+ shopping assistant. It suggests everyday items and shows why. It reads each order back before you approve it. After you approve three orders in a category at Ask first, it can offer to buy small items there on its own, inside limits you set and can take back at any time. Every purchase step leaves a receipt you can check.
+Take Maya, an example shopper and the demo's sample profile. She buys coffee, pasta and paper towels again and again. A common design gives her a single switch: the assistant either asks every time or is trusted with a card. One keeps interrupting her; the other hands over her money.
 
-> **Simulation only.** Sample products, sample prices, a mock payment step and a simulated phone. No real card, store or money is involved. Nudge makes no external store or payment calls; the page talks only to the local server that serves it.
+Nudge, a simulated Alexa+ shopping assistant, sits in between. It suggests everyday items and shows why. It reads each order back and waits for her yes. After three approvals in a category at Ask first, it can offer to buy small items there on its own, inside limits she sets and can take back at any time. Every purchase step leaves a receipt, and Verify receipts detects a later edit.
 
-## Why it matters
+> **Status:** Entry to the Amazon Build, Ship, Shape Developer Hackathon (Alexa+ track), October 2026. Not placed. Archived and read-only; all store data is sample data.
 
-Repeat errands such as coffee, pasta and paper towels are a good job for a voice assistant, but only if you stay in charge of the money. A common design offers a single switch: the assistant either asks every time or is trusted with a card. Nudge explores the space in between:
+![The Nudge page. The simulated assistant has read back a paper towel order with store, price, delivery date and card, and is waiting for Yes, No or Not now.](docs/images/nudge-read-back.png)
 
-- a per-category dial with three levels: Suggest, Ask first and Within limits;
-- a plain-words read-back before every purchase that needs your yes;
-- a 4-digit code on a simulated phone for orders of $100 or more;
-- undo for 24 hours, and a step back to Ask first when you report a problem with, or undo, an order Nudge bought on its own;
-- signed, hash-chained receipts: each receipt carries a fingerprint (hash) of the one before it, so Verify receipts detects a later edit to any of them.
-
-Under the hood, the page talks to Nudge through MCP (Model Context Protocol, an open standard that lets an AI assistant call outside tools). A connected assistant can propose a purchase through the same tools, but only the person on the page can say yes.
+*The app running locally with the demo profile, sample products and a mock payment. The order was proposed to it over MCP by the example client, which cannot say yes; only the person on the page can.*
 
 ## Try it in three commands
 
@@ -32,31 +24,38 @@ python -m pytest -q                             # 3. run the tests: 297 pass
 
 On macOS and Linux, use `python3`. The first start loads the demo profile "Maya". To start over, run `python -m app --reset-demo`. More options and a suggested walkthrough are in [Run and test](#run-and-test).
 
-## About this entry
+To see the read-back in the picture, tap Review and buy on a suggestion.
 
-Nudge was built for the Amazon Build, Ship, Shape hackathon (Alexa+ track, simulated-experience path). It is independent work and is not affiliated with or endorsed by Amazon. Amazon store names and Amazon private-label brand names appear in the demo because this entry is for the Amazon hackathon. The products, prices, ratings and delivery dates are sample data: nothing is sold or priced by Amazon, and no real Amazon service is called.
-
-License: MIT (see [LICENSE](LICENSE)).
-
-Track: Alexa+, simulated-experience path.
-
-Mini challenges: none entered.
+**Limits.** Simulation only. Sample products, sample prices, a mock payment step and a simulated phone. No real card, store or money is involved. Nudge makes no external store or payment calls; the page talks only to the local server that serves it. No Alexa+ tool, SDK or device is used, and no user study has been run. Independent work, not affiliated with or endorsed by Amazon. The full list is in [Limitations](#limitations).
 
 ## Contents
 
-- [Why it matters](#why-it-matters)
 - [Try it in three commands](#try-it-in-three-commands)
+- [Why it matters](#why-it-matters)
 - [How it works](#how-it-works)
+- [What is simulated](#what-is-simulated)
+- [Limitations](#limitations)
+- [Security model as enforced](#security-model-as-enforced)
 - [Architecture](#architecture)
 - [MCP server](#mcp-server)
 - [Run and test](#run-and-test)
 - [Repository layout](#repository-layout)
-- [What is simulated](#what-is-simulated)
-- [Security model as enforced](#security-model-as-enforced)
-- [Limitations](#limitations)
 - [Built during the hackathon period](#built-during-the-hackathon-period)
+- [About this entry](#about-this-entry)
 - [More documentation](#more-documentation)
 - [License](#license)
+
+## Why it matters
+
+Repeat errands such as coffee, pasta and paper towels are a good job for a voice assistant, but only if you stay in charge of the money. Nudge offers:
+
+- a per-category dial with three levels: Suggest, Ask first and Within limits;
+- a plain-words read-back before every purchase that needs your yes;
+- a 4-digit code on a simulated phone for orders of $100 or more;
+- undo for 24 hours, and a step back to Ask first when you report a problem with, or undo, an order Nudge bought on its own;
+- signed, hash-chained receipts: each receipt carries a fingerprint (hash) of the one before it, so Verify receipts detects a later edit to any of them.
+
+Under the hood, the page talks to Nudge through MCP (Model Context Protocol, an open standard that lets an AI assistant call outside tools). A connected assistant can propose a purchase through the same tools, but only the person on the page can say yes.
 
 ## How it works
 
@@ -105,6 +104,45 @@ Every purchase-state transition (approval, completion, unknown outcome, reconcil
 - No urgency language, no countdown timers, no inferred life events.
 - A daily check runs the Within limits categories and reports what it did not buy and why.
 - Voice commands such as "What is my rule?", "Pause groceries", "Set groceries limit to 30 dollars", "Approve my digest" and "Undo my last order" are handled by a rule-based parser. Negated or reported requests ("do not resume groceries", "I didn't ask you to undo") do nothing, and so do questions and loose mentions ("what does undo mean"): undo, resume and settings changes need an explicit command form. An explicit stop or pause outranks any other word in the same sentence, including during an approval, so "Stop, don't buy it" closes the open read-back; a stop that is itself negated ("do not pause", "don't stop") does nothing. Limits per week or month are refused; only per-item and per-day limits exist.
+
+## What is simulated
+
+- Store, catalog and prices: sample data in `app/catalog.py`. Store names (Amazon Fresh, Whole Foods Market, Amazon) and private-label product names are used for this Amazon hackathon; the Prime badge and the FREE delivery dates are sample data too.
+- Payment: a mock adapter. No card is charged, and no payment or store service is called.
+- Phone: a panel in the page that shows the step-up code.
+- Identity: a fixed demo profile ("Maya") and a fixed approver session. There is no login.
+- Voice: typed input, plus optional browser speech that is shown only if the browser supports it and is off until pressed. The browser's speech service may send audio to its provider.
+- Alexa+ itself: no Alexa+ tool, SDK or device is used. The page simulates a voice conversation with captions and cards.
+- The explainer: its illustrative catalog (items, prices and stores) differs from the sample catalog in the app.
+
+## Limitations
+
+- Simulated store and payment. There is no real purchase, store, card, phone or voice device.
+- Demo identity. A spoken or typed yes is not proof of identity. The demo has no login, a fixed approver session and one human session. The person role means "holds the page's token", and a yes is bound to the open proposal, not to a particular browser tab.
+- Per-run tokens. Both bearer tokens are generated for each run. There is no OAuth or account system.
+- Rule-based language layer. `app/voice.py` is a small parser. Unusual phrasing gets a help message, and it has been exercised against sample phrases only. "Buy the paper towels" as a spoken command is not supported; purchases start from the cards and buttons.
+- Receipt chain scope. The chain detects changes against a trusted checkpoint. It does not prove the recorded facts were true. The checkpoint is in its own folder but on the same disk as the receipts, so an attacker who can replace both is not detected.
+- Persistence is local files for one process. A crash between a receipt write and a state write can leave the saved state one step behind the receipts. At startup the saved state is compared with the verified receipts (same point in the chain, same purchases, matching payments and refunds, and each order's amount, store, category, quantity and terms snapshot). If they disagree, Nudge stops with a clear message and changes nothing; it does not attempt automatic recovery. When they agree, unknown orders are reconciled and the recovered state is saved. If a save fails while an action is under way, the action may or may not have been recorded: Nudge answers with a storage error that says so, refuses every further action until it is restarted, and the restart checks the saved state against the receipts. It is not a database and is not multi-user.
+- Limits exist per item and per day only. There is no weekly or monthly window.
+- MCP features not implemented: resources, prompts, sampling, elicitation, pagination, resumability, server notifications, SSE streams and OAuth 2.1. Only revision 2025-11-25 is supported.
+- Conformance. The MCP server was checked with this repository's own tests (`tests/test_mcp.py`, `tests/test_hardening.py`), not with an official conformance suite, and it is a limited implementation rather than a general-purpose one. Some transport details, noted above, are implementation choices.
+- Front end. The page's HTTP and MCP calls are covered by tests, and its MCP client recovery (re-initialize after a 404, no cached failure, non-JSON errors) is tested under Node without a browser. Layout, focus behavior, speech and accessibility have not been audited with a screen reader or across browsers.
+- Catalog and suggestions. The catalog is twelve sample products and the suggestions come from eight fixed signals. Product names and descriptions are in `app/catalog.py`; the interface strings are in `copy/strings.json`.
+- Historical wording. Order descriptions in the receipts view are rendered from the current sample catalog and settings, so they would change if those changed. The signed receipts themselves do not.
+- Nudge makes no compliance or certification claim and is not production ready. No user study has been run, so there is no usage evidence.
+
+## Security model as enforced
+
+- The server binds to loopback addresses only; any other `--host` is refused.
+- The `Host` header must exactly match `127.0.0.1`, `localhost` or `[::1]` with the server's port. A present `Origin` must exactly match the corresponding `http://` origin. The page and the MCP endpoint refuse cross-site fetch metadata.
+- The page's state, which includes simulated phone messages, requires the page token.
+- Page, static, REST and MCP responses, including the MCP 401 reply, carry a Content-Security-Policy that includes `frame-ancestors 'none'`.
+- Roles come from the token only (see [Who may do what](#who-may-do-what)).
+- A yes binds to a proposal id, which is never reused after a reset, and a hash of the shopping terms. A step-up code binds to the open proposal, is limited in attempts and expires.
+- The ledger verifies its chain and signatures on every read and before every append, and fails closed if a checkpoint is missing, rolled back or inconsistent.
+- The application runs the core in its demo key mode unless `APPROVAL_RECEIPT_HMAC_KEY` is set. Demo mode is stamped on every receipt. Receipts signed with the public demo key prove nothing to a third party.
+
+This is a local demonstration. Anyone who can load the page from the same machine can read its token.
 
 ## Architecture
 
@@ -227,45 +265,6 @@ requirements-dev.txt    test dependency (pytest)
 LICENSE                 MIT
 ```
 
-## What is simulated
-
-- Store, catalog and prices: sample data in `app/catalog.py`. Store names (Amazon Fresh, Whole Foods Market, Amazon) and private-label product names are used for this Amazon hackathon; the Prime badge and the FREE delivery dates are sample data too.
-- Payment: a mock adapter. No card is charged, and no payment or store service is called.
-- Phone: a panel in the page that shows the step-up code.
-- Identity: a fixed demo profile ("Maya") and a fixed approver session. There is no login.
-- Voice: typed input, plus optional browser speech that is shown only if the browser supports it and is off until pressed. The browser's speech service may send audio to its provider.
-- Alexa+ itself: no Alexa+ tool, SDK or device is used. The page simulates a voice conversation with captions and cards.
-- The explainer: its illustrative catalog (items, prices and stores) differs from the sample catalog in the app.
-
-## Security model as enforced
-
-- The server binds to loopback addresses only; any other `--host` is refused.
-- The `Host` header must exactly match `127.0.0.1`, `localhost` or `[::1]` with the server's port. A present `Origin` must exactly match the corresponding `http://` origin. The page and the MCP endpoint refuse cross-site fetch metadata.
-- The page's state, which includes simulated phone messages, requires the page token.
-- Page, static, REST and MCP responses, including the MCP 401 reply, carry a Content-Security-Policy that includes `frame-ancestors 'none'`.
-- Roles come from the token only (see [Who may do what](#who-may-do-what)).
-- A yes binds to a proposal id, which is never reused after a reset, and a hash of the shopping terms. A step-up code binds to the open proposal, is limited in attempts and expires.
-- The ledger verifies its chain and signatures on every read and before every append, and fails closed if a checkpoint is missing, rolled back or inconsistent.
-- The application runs the core in its demo key mode unless `APPROVAL_RECEIPT_HMAC_KEY` is set. Demo mode is stamped on every receipt. Receipts signed with the public demo key prove nothing to a third party.
-
-This is a local demonstration. Anyone who can load the page from the same machine can read its token.
-
-## Limitations
-
-- Simulated store and payment. There is no real purchase, store, card, phone or voice device.
-- Demo identity. A spoken or typed yes is not proof of identity. The demo has no login, a fixed approver session and one human session. The person role means "holds the page's token", and a yes is bound to the open proposal, not to a particular browser tab.
-- Per-run tokens. Both bearer tokens are generated for each run. There is no OAuth or account system.
-- Rule-based language layer. `app/voice.py` is a small parser. Unusual phrasing gets a help message, and it has been exercised against sample phrases only. "Buy the paper towels" as a spoken command is not supported; purchases start from the cards and buttons.
-- Receipt chain scope. The chain detects changes against a trusted checkpoint. It does not prove the recorded facts were true. The checkpoint is in its own folder but on the same disk as the receipts, so an attacker who can replace both is not detected.
-- Persistence is local files for one process. A crash between a receipt write and a state write can leave the saved state one step behind the receipts. At startup the saved state is compared with the verified receipts (same point in the chain, same purchases, matching payments and refunds, and each order's amount, store, category, quantity and terms snapshot). If they disagree, Nudge stops with a clear message and changes nothing; it does not attempt automatic recovery. When they agree, unknown orders are reconciled and the recovered state is saved. If a save fails while an action is under way, the action may or may not have been recorded: Nudge answers with a storage error that says so, refuses every further action until it is restarted, and the restart checks the saved state against the receipts. It is not a database and is not multi-user.
-- Limits exist per item and per day only. There is no weekly or monthly window.
-- MCP features not implemented: resources, prompts, sampling, elicitation, pagination, resumability, server notifications, SSE streams and OAuth 2.1. Only revision 2025-11-25 is supported.
-- Conformance. The MCP server was checked with this repository's own tests (`tests/test_mcp.py`, `tests/test_hardening.py`), not with an official conformance suite, and it is a limited implementation rather than a general-purpose one. Some transport details, noted above, are implementation choices.
-- Front end. The page's HTTP and MCP calls are covered by tests, and its MCP client recovery (re-initialize after a 404, no cached failure, non-JSON errors) is tested under Node without a browser. Layout, focus behavior, speech and accessibility have not been audited with a screen reader or across browsers.
-- Catalog and suggestions. The catalog is twelve sample products and the suggestions come from eight fixed signals. Product names and descriptions are in `app/catalog.py`; the interface strings are in `copy/strings.json`.
-- Historical wording. Order descriptions in the receipts view are rendered from the current sample catalog and settings, so they would change if those changed. The signed receipts themselves do not.
-- Nudge makes no compliance or certification claim and is not production ready. No user study has been run, so there is no usage evidence.
-
 ## Built during the hackathon period
 
 Written for this hackathon, in October 2026: everything in `app/`, `copy/`, `tests/`, `explainer/`, `SKILL.md`, `PR_FAQ.md` and the documents in this repository, including the MCP server and client, the tier and proposal logic, the terms binding, the step-up flow, the language layer, and the web client.
@@ -289,6 +288,16 @@ $env:PYTHONPATH = "vendor"
 python -m approval_receipt manifest --check --root vendor
 ```
  What the core provides: the policy check, the engine with approval and reconcile, a mock payment adapter, and the signed hash-chained ledger with checkpoint. What this project adds on top: product tiers mapped onto core mandates, the proposal id and terms hash, the step-up flow, undo, the daily check, earned autonomy and reset, the MCP server and client, the rule-based language layer, and the web interface. Where the core lacks a feature (cancel or refund events, a weekly window, per-category mandates), the application works around it at the application level.
+
+## About this entry
+
+Nudge was built for the Amazon Build, Ship, Shape hackathon (Alexa+ track, simulated-experience path). It is independent work and is not affiliated with or endorsed by Amazon. Amazon store names and Amazon private-label brand names appear in the demo because this entry is for the Amazon hackathon. The products, prices, ratings and delivery dates are sample data: nothing is sold or priced by Amazon, and no real Amazon service is called.
+
+License: MIT (see [LICENSE](LICENSE)).
+
+Track: Alexa+, simulated-experience path.
+
+Mini challenges: none entered.
 
 ## More documentation
 
